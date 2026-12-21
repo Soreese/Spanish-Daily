@@ -1,0 +1,36 @@
+name: Daily Spanish Lesson
+
+on:
+  schedule:
+    # 每天 UTC 22:00 运行（相当于澳洲西部时间 AWST 早上 06:00）
+    - cron: '0 22 * * *'
+  workflow_dispatch: # 允许你在网页上随时点按钮手动运行测试
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate daily Spanish lesson
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: node scripts/generate-daily.mjs
+
+      - name: Commit and push updated lesson
+        run: |
+          git config --global user.name "Spanish Bot"
+          git config --global user.email "bot@github.com"
+          git add data/
+          git diff --staged --quiet || git commit -m "chore: update daily Spanish lesson $(date +%F)"
+          git push
