@@ -170,21 +170,33 @@
   setTimeout(() => speechSynthesis.speak(u), 50);
 }
     
-    function addToAnki(idx, btnEl) {
-      const phrase = currentLesson?.phrases?.[idx];
-      if (!phrase) return;
-      const list = getAnki();
-      if (!list.some(x => x.es === phrase.es)) {
-        list.unshift({ es: phrase.es, zh: phrase.zh, tip: phrase.tip || '', date: currentLesson?.date || '' });
-        saveAnki(list);
-      }
-      updateAnkiBadge();
-      if (btnEl) {
-        btnEl.textContent = '已加入 ✓';
-        btnEl.classList.remove('bg-emerald-50', 'text-emerald-700');
-        btnEl.classList.add('bg-emerald-600', 'text-white');
-      }
+   function toggleAnki(idx, btnEl) {
+  const phrase = currentLesson?.phrases?.[idx];
+  if (!phrase) return;
+  const list = getAnki();
+  const existingIndex = list.findIndex(x => x.es === phrase.es);
+
+  if (existingIndex >= 0) {
+    // 已在复习池 -> 移除
+    list.splice(existingIndex, 1);
+    saveAnki(list);
+    if (btnEl) {
+      btnEl.textContent = '+复习';
+      btnEl.classList.remove('bg-emerald-600', 'text-white');
+      btnEl.classList.add('bg-emerald-50', 'text-emerald-700');
     }
+  } else {
+    // 不在复习池 -> 加入
+    list.unshift({ es: phrase.es, zh: phrase.zh, tip: phrase.tip || '', date: currentLesson?.date || '' });
+    saveAnki(list);
+    if (btnEl) {
+      btnEl.textContent = '已加入 ✓';
+      btnEl.classList.remove('bg-emerald-50', 'text-emerald-700');
+      btnEl.classList.add('bg-emerald-600', 'text-white');
+    }
+  }
+  updateAnkiBadge();
+}
 
     function normalizeEmbedUrl(raw) {
       const url = (raw || '').trim();
