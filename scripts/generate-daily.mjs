@@ -63,71 +63,37 @@ const prompt = `
 }
 `;
 
-const geminiRes = await fetch(
-  `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_KEY}`,
-  {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json' }
-    })
-  }
-);
+async function callGeminiWithRetry(promptText, apiKey) {
+  const models = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
+  for (const model of models) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (res.ok && rawText) return rawText;
 
-const geminiData = await geminiRes.json();
-const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-if (!rawText) {
-  throw new Error('Gemini 返回异常: ' + JSON.stringify(geminiData));
-}
-const lesson = JSON.parse(rawText);
-lesson.date = today;
-lesson.day = dayNumber;
-lesson.stage = stageLabel;
-
-lesson.image_url = 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1200&q=80';
-if (UNSPLASH_KEY && lesson.image_query) {
-  try {
-    const imgRes = await fetch(
-      `https://api.unsplash.com/search/photos?query=${encodeURIComponent(lesson.image_query)}&per_page=1&orientation=landscape`,
-      { headers: { Authorization: `Client-ID ${UNSPLASH_KEY}` } }
-    );
-    const imgData = await imgRes.json();
-    if (imgData?.results?.[0]?.urls?.regular) {
-      lesson.image_url = imgData.results[0].urls.regular;
+      const isTemp = res.status === 503 || res.status === 429 || data?.error?.code === 503 || data?.error?.code === 429;
+      console.warn(`⚠️ ${model} 第 ${attempt} 次失败 (${res.status})`);
+      if (!isTemp) throw new Error('Gemini 返回异常: ' + JSON.stringify(data));
+      if (attempt < 3) await new Promise(r => setTimeout(r, 2000 * attempt));
     }
-  } catch (e) {
-    console.warn('Unsplash 图片获取失败，使用默认图片', e);
   }
+  throw new Error('Gemini 连续重试后仍不可用（503/429）');
 }
-// 自动从 YouTube 搜索结果提取第一个可用 videoId（无需额外 API Key）
+
 async function fetchYouTubeEmbed(query) {
   try {
-    const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-    const res = await fetch(searchUrl, {
+    const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    const res = await fetch(url, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
-      }
-    });
-    const html = await res.text();
-    const matches = [...html.matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)];
-    const uniqueIds = [...new Set(matches.map(m => m[1]))];
-    if (uniqueIds.length) {
-      return `https://www.youtube.com/embed/${uniqueIds[0]}`;
-    }
-  } catch (e) {
-    console.warn('YouTube 自动抓取失败:', e.message);
-  }
-  return '';
-}
-
-const videoQuery = lesson.video_keyword || `Dreaming Spanish ${lesson.image_query || lesson.scene_title}`;
-lesson.embed_url = await fetchYouTubeEmbed(videoQuery + ' spanish listening');
-fs.mkdirSync(dataDir, { recursive: true });
-fs.writeFileSync(path.join(dataDir, 'daily.json'), JSON.stringify(lesson, null, 2));
-
-history = [lesson, ...history.filter(item => item.date !== today)].slice(0, 30);
-fs.writeFileSync(historyPath, JSON.stringify(history, null, 2));
-
-console.log(`✅ 已生成 Day ${dayNumber}（${stageLabel}）课程：${lesson.scene_title}`);
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.
