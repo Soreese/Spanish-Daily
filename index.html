@@ -29,19 +29,44 @@
         <button data-mood="tired" class="mood-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100">疲惫模式</button>
         <button data-mood="social" class="mood-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100">社交跟读</button>
       </div>
-      <p id="mood-tip" class="text-sm text-stone-700 mt-3"></p>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p id="mood-tip" class="text-sm text-stone-700"></p>
+        <span id="voice-status" class="text-[11px] text-stone-400"></span>
+      </div>
     </section>
 
-    <!-- 场景卡片 -->
+    <!-- 场景卡片 + 视频三步法梯子 -->
     <section id="scene-card" class="bg-white rounded-2xl border border-stone-200 overflow-hidden hidden">
       <img id="scene-img" src="" alt="今日场景" class="w-full h-52 object-cover" />
-      <div class="p-5">
-        <h2 id="scene-title" class="text-xl font-bold text-stone-900"></h2>
-        <p id="scene-subtitle" class="text-sm text-stone-600 mt-1"></p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <a id="video-link" href="#" target="_blank" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 font-medium">
-            YouTube / Dreaming Spanish 检索 →
-          </a>
+      <div class="p-5 space-y-4">
+        <div>
+          <h2 id="scene-title" class="text-xl font-bold text-stone-900"></h2>
+          <p id="scene-subtitle" class="text-sm text-stone-600 mt-1"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a id="video-link" href="#" target="_blank" class="text-xs px-3 py-1.5 rounded-lg bg-red-50 text-red-700 font-medium">
+              YouTube / Dreaming Spanish 检索 →
+            </a>
+          </div>
+        </div>
+
+        <div id="video-box" class="pt-3 border-t border-stone-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-stone-800">视频三步法梯子（英文字幕 → 西语字幕 → 无字幕）</span>
+            <div class="flex gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-stone-100">1. 懂大意</span>
+              <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-700">2. 对西语</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">3. 盲听</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="video-url-input" type="text" placeholder="粘贴 YouTube embed 链接（如 https://www.youtube.com/embed/xxxx）"
+              class="flex-1 text-xs border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-300" />
+            <button id="save-video-btn" class="text-xs px-3 py-2 rounded-lg bg-stone-900 text-white shrink-0">嵌入视频</button>
+          </div>
+          <div id="video-frame-wrap" class="hidden aspect-video rounded-xl overflow-hidden bg-black">
+            <iframe id="video-frame" class="w-full h-full" allowfullscreen
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+          </div>
         </div>
       </div>
     </section>
@@ -56,26 +81,46 @@
         <div id="dialogue-list" class="space-y-2.5 text-sm"></div>
       </div>
 
-      <!-- 精力充沛：造句区 / 社交：录音对比 -->
-      <div class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
-        <h3 class="font-bold text-stone-900 text-sm">今日造句 & 发音自检</h3>
+      <!-- 造句 + AI 批改 + 录音对比 -->
+      <div id="practice-box" class="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-stone-900 text-sm">今日造句、AI 批改 & 发音自检</h3>
+          <input id="gemini-key-input" type="password" placeholder="填入你的 Gemini API Key（仅存本地）"
+            class="text-xs border border-stone-200 rounded-lg px-2.5 py-1.5 w-60 focus:outline-none focus:ring-2 focus:ring-orange-300" />
+        </div>
         <textarea id="notes-input" rows="3" placeholder="用今天动词写 1-3 句（如 Hoy fui a... / Quiero...）"
           class="w-full text-sm border border-stone-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-orange-300"></textarea>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="save-notes" class="text-xs px-3 py-1.5 rounded-lg bg-orange-600 text-white">保存笔记</button>
+          <button id="save-notes" class="text-xs px-3 py-1.5 rounded-lg bg-stone-900 text-white">保存笔记</button>
+          <button id="ai-check-btn" class="text-xs px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700">AI 批改造句</button>
           <button id="rec-btn" class="text-xs px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200">开始录音</button>
           <audio id="rec-audio" controls class="h-8 hidden"></audio>
         </div>
+        <div id="ai-feedback" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-stone-800 whitespace-pre-wrap leading-relaxed"></div>
       </div>
     </section>
 
     <!-- 复习池视图 -->
-    <section id="anki-view" class="space-y-3 hidden"></section>
+    <section id="anki-view" class="space-y-3 hidden">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm font-bold text-stone-900">Anki 复习池</span>
+        <div class="flex gap-2">
+          <button id="export-csv-btn" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+            导出 CSV（导入手机 Anki）
+          </button>
+          <button id="clear-anki-btn" class="text-xs px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600">清空</button>
+        </div>
+      </div>
+      <div id="anki-list" class="space-y-2.5"></div>
+    </section>
   </div>
 
   <script>
     const STORAGE_ANKI = 'es_mood_anki_v1';
     const STORAGE_NOTES = 'es_mood_notes_v1';
+    const STORAGE_KEY = 'es_mood_gemini_key_v1';
+    const STORAGE_VIDEOS = 'es_mood_videos_v1';
+
     let currentMood = 'floor';
     let currentLesson = null;
     let mediaRecorder = null;
@@ -88,39 +133,99 @@
       document.getElementById('anki-count').textContent = getAnki().length;
     }
 
-    function speak(text, rate = 1) {
+    function pickSpanishVoice() {
+      const voices = speechSynthesis.getVoices() || [];
+      return voices.find(v => /es[-_](ES|MX|US|419)/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang)) || null;
+    }
+
+    function speak(text, mode = 'normal') {
       if (!('speechSynthesis' in window)) return;
+      const rate = mode === 'slow' ? 0.55 : 1.0;
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'es-ES';
-      u.rate = rate;
-      speechSynthesis.speak(u);
+      setTimeout(() => {
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = pickSpanishVoice();
+        if (voice) u.voice = voice;
+        u.lang = voice?.lang || 'es-ES';
+        u.rate = rate;
+        u.pitch = 1.0;
+        document.getElementById('voice-status').textContent =
+          `朗读：${u.lang} · ${mode === 'slow' ? '慢速 0.55x' : '常速 1.0x'}`;
+        speechSynthesis.speak(u);
+      }, 60);
+    }
+
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = () => {
+        const v = pickSpanishVoice();
+        if (v) document.getElementById('voice-status').textContent = `语音已就绪：${v.name} (${v.lang})`;
+      };
     }
 
     function addToAnki(phrase) {
       const list = getAnki();
       if (!list.some(x => x.es === phrase.es)) {
-        list.unshift({ es: phrase.es, zh: phrase.zh, date: currentLesson?.date || '' });
+        list.unshift({ es: phrase.es, zh: phrase.zh, tip: phrase.tip || '', date: currentLesson?.date || '' });
         saveAnki(list);
         updateAnkiBadge();
       }
     }
 
-    function renderMoodTip() {
+    function normalizeEmbedUrl(raw) {
+      const url = (raw || '').trim();
+      if (!url) return '';
+      if (url.includes('youtube.com/embed/')) return url;
+      const watchMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+      if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
+      const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+      if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}`;
+      return url;
+    }
+
+    function applyVideoForDate(dateStr) {
+      const videos = JSON.parse(localStorage.getItem(STORAGE_VIDEOS) || '{}');
+      const saved = videos[dateStr] || '';
+      document.getElementById('video-url-input').value = saved;
+      const wrap = document.getElementById('video-frame-wrap');
+      const frame = document.getElementById('video-frame');
+      if (saved) {
+        frame.src = normalizeEmbedUrl(saved);
+        wrap.classList.remove('hidden');
+      } else {
+        frame.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function renderMoodState() {
       const tips = currentLesson?.mood_tips || {
-        floor: '保底 15 分钟：10 张 Anki 卡片 + 1 条 Dreaming Spanish。',
-        energetic: '精力充沛：听 1 节 Language Transfer，再用今天的动词写 3-5 句。',
-        tired: '疲惫模式：看 1 段带西语字幕的短剧，只挑 1-3 句顺眼的存下来。',
-        social: '社交跟读：用 0.7x 听熟后录音对比，或把微对话带去外教课。'
+        floor: '保底 15 分钟：复习池 10 句 + 下面 4 句听读一遍，打卡就算赢。',
+        energetic: '精力充沛：先听 1 节 Language Transfer，再用下方造句框写 3 句并点「AI 批改造句」。',
+        tired: '疲惫模式：优先看上方嵌入视频，只挑 1-2 句点「+复习」就够了。',
+        social: '社交跟读：用慢速听熟微对话，再点「开始录音」跟读对比。'
       };
       document.getElementById('mood-tip').textContent = tips[currentMood] || tips.floor;
+
+      const sceneCard = document.getElementById('scene-card');
+      const practiceBox = document.getElementById('practice-box');
+      const dialogueBox = document.getElementById('dialogue-box');
+
+      sceneCard.classList.toggle('ring-2', currentMood === 'tired');
+      sceneCard.classList.toggle('ring-orange-400', currentMood === 'tired');
+      practiceBox.classList.toggle('ring-2', currentMood === 'energetic' || currentMood === 'social');
+      practiceBox.classList.toggle('ring-orange-400', currentMood === 'energetic' || currentMood === 'social');
+      dialogueBox.classList.toggle('ring-2', currentMood === 'social');
+      dialogueBox.classList.toggle('ring-orange-400', currentMood === 'social');
+
+      if (currentMood === 'tired') sceneCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (currentMood === 'energetic' || currentMood === 'social') practiceBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function renderLesson(data) {
       currentLesson = data;
       document.getElementById('lesson-meta').textContent =
         `${data.date} · Day ${data.day || '?'}（${data.stage || '情绪菜单'}）`;
-      renderMoodTip();
+      renderMoodState();
 
       const card = document.getElementById('scene-card');
       card.classList.remove('hidden');
@@ -129,6 +234,7 @@
       document.getElementById('scene-subtitle').textContent = data.scene_subtitle || '';
       document.getElementById('video-link').href =
         `https://www.youtube.com/results?search_query=${encodeURIComponent(data.video_keyword || 'Dreaming Spanish ' + (data.image_query || ''))}`;
+      applyVideoForDate(data.date);
 
       const list = document.getElementById('phrases-list');
       list.innerHTML = (data.phrases || []).map((p, idx) => `
@@ -139,8 +245,8 @@
               <p class="text-stone-700 mt-0.5">${p.zh}</p>
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
-              <button onclick="speak(currentLesson.phrases[${idx}].es, 1)" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">朗读</button>
-              <button onclick="speak(currentLesson.phrases[${idx}].es, 0.7)" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs">0.7x</button>
+              <button onclick="speak(currentLesson.phrases[${idx}].es, 'normal')" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">朗读</button>
+              <button onclick="speak(currentLesson.phrases[${idx}].es, 'slow')" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs">0.55x 慢速</button>
               <button onclick="addToAnki(currentLesson.phrases[${idx}])" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs">+复习</button>
             </div>
           </div>
@@ -155,14 +261,14 @@
       const dBox = document.getElementById('dialogue-box');
       if (data.dialogue?.length) {
         dBox.classList.remove('hidden');
-        document.getElementById('dialogue-list').innerHTML = data.dialogue.map(line => `
+        document.getElementById('dialogue-list').innerHTML = data.dialogue.map((line, i) => `
           <div class="flex items-start justify-between gap-2 bg-stone-50 rounded-xl p-3">
             <div>
               <span class="font-bold text-orange-700 mr-1.5">${line.speaker}:</span>
               <span class="font-medium text-stone-900">${line.es}</span>
               <p class="text-stone-500 text-xs mt-0.5">${line.zh}</p>
             </div>
-            <button onclick="speak('${line.es.replace(/'/g, "\\'")}', 0.9)" class="px-2 py-1 rounded bg-white border text-xs shrink-0">听</button>
+            <button onclick="speak(currentLesson.dialogue[${i}].es, 'normal')" class="px-2 py-1 rounded bg-white border text-xs shrink-0">听</button>
           </div>
         `).join('');
       } else {
@@ -171,23 +277,24 @@
 
       const notes = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
       document.getElementById('notes-input').value = notes[data.date] || '';
+      document.getElementById('ai-feedback').classList.add('hidden');
     }
 
     function renderAnki() {
       const list = getAnki();
-      const view = document.getElementById('anki-view');
+      const container = document.getElementById('anki-list');
       if (!list.length) {
-        view.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border">复习池还是空的，在今日表达里点「+复习」就能收进来。</div>';
+        container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-stone-500 border">复习池还是空的，在今日表达里点「+复习」就能收进来。</div>';
         return;
       }
-      view.innerHTML = list.map((item, i) => `
+      container.innerHTML = list.map((item, i) => `
         <div class="bg-white rounded-2xl p-4 border border-stone-200 flex items-center justify-between gap-3">
           <div>
             <p class="font-bold text-stone-900">${item.es}</p>
             <p class="text-sm text-stone-600">${item.zh} <span class="text-xs text-stone-400">· ${item.date || ''}</span></p>
           </div>
           <div class="flex gap-1.5">
-            <button onclick="speak('${item.es.replace(/'/g, "\\'")}', 0.85)" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">朗读</button>
+            <button onclick="speak(getAnki()[${i}].es, 'slow')" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">慢听</button>
             <button onclick="removeAnki(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs">移出</button>
           </div>
         </div>
@@ -202,6 +309,37 @@
       renderAnki();
     }
 
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const list = getAnki();
+      if (!list.length) return alert('复习池为空，先点几个「+复习」吧');
+      const esc = (s) => `"${String(s || '').replace(/"/g, '""')}"`;
+      const rows = ['Front,Back,Tip,Date', ...list.map(x => [esc(x.es), esc(x.zh), esc(x.tip), esc(x.date)].join(','))];
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spanish-anki-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clear-anki-btn').addEventListener('click', () => {
+      if (!confirm('确定清空复习池？')) return;
+      saveAnki([]);
+      updateAnkiBadge();
+      renderAnki();
+    });
+
+    document.getElementById('save-video-btn').addEventListener('click', () => {
+      if (!currentLesson) return;
+      const raw = document.getElementById('video-url-input').value.trim();
+      const videos = JSON.parse(localStorage.getItem(STORAGE_VIDEOS) || '{}');
+      if (raw) videos[currentLesson.date] = raw;
+      else delete videos[currentLesson.date];
+      localStorage.setItem(STORAGE_VIDEOS, JSON.stringify(videos));
+      applyVideoForDate(currentLesson.date);
+    });
+
     document.querySelectorAll('.mood-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentMood = btn.dataset.mood;
@@ -209,7 +347,7 @@
           b.className = 'mood-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100';
         });
         btn.className = 'mood-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-orange-600 text-white';
-        renderMoodTip();
+        renderMoodState();
       });
     });
 
@@ -222,12 +360,49 @@
       if (!showingAnki) renderAnki();
     });
 
+    const keyInput = document.getElementById('gemini-key-input');
+    keyInput.value = localStorage.getItem(STORAGE_KEY) || '';
+    keyInput.addEventListener('change', () => localStorage.setItem(STORAGE_KEY, keyInput.value.trim()));
+
     document.getElementById('save-notes').addEventListener('click', () => {
       if (!currentLesson) return;
       const notes = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
       notes[currentLesson.date] = document.getElementById('notes-input').value;
       localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes));
       alert('已保存到本地');
+    });
+
+    document.getElementById('ai-check-btn').addEventListener('click', async () => {
+      const apiKey = (keyInput.value || localStorage.getItem(STORAGE_KEY) || '').trim();
+      const text = document.getElementById('notes-input').value.trim();
+      if (!apiKey) return alert('请先在造句框右上角填入你的 Gemini API Key');
+      if (!text) return alert('先写 1-3 句西语再批改');
+
+      const box = document.getElementById('ai-feedback');
+      box.classList.remove('hidden');
+      box.textContent = 'AI 正在批改你的西语句子...';
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `你是母语级西语私教。请批改初学者写的内容（重点看动词变位、Drop-the-yo 是否自然、旅游口语是否地道），用简短中文给出：1) 逐句纠错 2) 更地道的母语说法 3) 1条记忆小贴士。\n\n内容：\n${text}`
+                }]
+              }]
+            })
+          }
+        );
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        box.textContent = reply || ('接口返回异常：' + JSON.stringify(data));
+      } catch (err) {
+        box.textContent = '请求失败：' + err.message;
+      }
     });
 
     document.getElementById('rec-btn').addEventListener('click', async () => {
