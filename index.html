@@ -123,14 +123,25 @@
 
     let currentMood = 'floor';
     let currentLesson = null;
+    let showingAnki = false;
     let mediaRecorder = null;
     let chunks = [];
 
-    const getAnki = () => JSON.parse(localStorage.getItem(STORAGE_ANKI) || '[]');
+    const getAnki = () => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_ANKI) || '[]');
+      } catch {
+        return [];
+      }
+    };
     const saveAnki = (list) => localStorage.setItem(STORAGE_ANKI, JSON.stringify(list));
 
     function updateAnkiBadge() {
-      document.getElementById('anki-count').textContent = getAnki().length;
+      const count = getAnki().length;
+      const btn = document.getElementById('toggle-anki');
+      btn.innerHTML = showingAnki
+        ? `返回课程`
+        : `复习池 (<span id="anki-count">${count}</span>)`;
     }
 
     function pickSpanishVoice() {
@@ -138,21 +149,47 @@
       return voices.find(v => /es[-_](ES|MX|US|419)/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang)) || null;
     }
 
+    // 解决部分浏览器忽略 rate 的问题：慢速模式自动按标点分句 + 拉长停顿
     function speak(text, mode = 'normal') {
       if (!('speechSynthesis' in window)) return;
-      const rate = mode === 'slow' ? 0.55 : 1.0;
       speechSynthesis.cancel();
-      setTimeout(() => {
+
+      const statusEl = document.getElementById('voice-status');
+      const voice = pickSpanishVoice();
+
+      if (mode === 'normal') {
         const u = new SpeechSynthesisUtterance(text);
-        const voice = pickSpanishVoice();
         if (voice) u.voice = voice;
         u.lang = voice?.lang || 'es-ES';
-        u.rate = rate;
-        u.pitch = 1.0;
-        document.getElementById('voice-status').textContent =
-          `朗读：${u.lang} · ${mode === 'slow' ? '慢速 0.55x' : '常速 1.0x'}`;
+        u.rate = 1.0;
+        statusEl.textContent = `常速 1.0x · ${u.lang}`;
+        setTimeout(() => speechSynthesis.speak(u), 60);
+        return;
+      }
+
+      const chunks = text
+        .split(/([,.;:!?¿¡，。！？；：]+)/)
+        .map(s => s.trim())
+        .filter(s => s && !/^[,.;:!?¿¡，。！？；：]+$/.test(s));
+      const parts = chunks.length ? chunks : [text];
+
+      statusEl.textContent = `慢速分句模式 · ${voice?.lang || 'es-ES'}`;
+      let idx = 0;
+
+      const playNext = () => {
+        if (idx >= parts.length) return;
+        const u = new SpeechSynthesisUtterance(parts[idx]);
+        if (voice) u.voice = voice;
+        u.lang = voice?.lang || 'es-ES';
+        u.rate = 0.55;
+        u.pitch = 0.98;
+        idx += 1;
+        u.onend = () => setTimeout(playNext, 280);
+        u.onerror = () => setTimeout(playNext, 280);
         speechSynthesis.speak(u);
-      }, 60);
+      };
+
+      setTimeout(playNext, 60);
     }
 
     if ('speechSynthesis' in window) {
@@ -162,12 +199,19 @@
       };
     }
 
-    function addToAnki(phrase) {
+    function addToAnki(idx, btnEl) {
+      const phrase = currentLesson?.phrases?.[idx];
+      if (!phrase) return;
       const list = getAnki();
       if (!list.some(x => x.es === phrase.es)) {
         list.unshift({ es: phrase.es, zh: phrase.zh, tip: phrase.tip || '', date: currentLesson?.date || '' });
         saveAnki(list);
-        updateAnkiBadge();
+      }
+      updateAnkiBadge();
+      if (btnEl) {
+        btnEl.textContent = '已加入 ✓';
+        btnEl.classList.remove('bg-emerald-50', 'text-emerald-700');
+        btnEl.classList.add('bg-emerald-600', 'text-white');
       }
     }
 
@@ -236,27 +280,44 @@
         `https://www.youtube.com/results?search_query=${encodeURIComponent(data.video_keyword || 'Dreaming Spanish ' + (data.image_query || ''))}`;
       applyVideoForDate(data.date);
 
+      const savedList = getAnki();
       const list = document.getElementById('phrases-list');
-      list.innerHTML = (data.phrases || []).map((p, idx) => `
-        <div class="bg-white rounded-2xl p-5 border border-stone-200">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-lg font-bold text-stone-900">${p.es}</p>
-              <p class="text-stone-700 mt-0.5">${p.zh}</p>
+      list.innerHTML = (data.phrases || []).map((p, idx) => {
+        const encoded = encodeURIComponent(p.es);
+        const alreadySaved = savedList.some(x => x.es === p.es);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-stone-200">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-lg font-bold text-stone-900">${p.es}</p>
+                <p class="text-stone-700 mt-0.5">${p.zh}</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 shrink-0">
+                <button onclick="speak(currentLesson.phrases[${idx}].es, 'normal')" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">朗读</button>
+                <button onclick="speak(currentLesson.phrases[${idx}].es, 'slow')" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs">慢速分句</button>
+                <button onclick="addToAnki(${idx}, this)" class="px-2.5 py-1 rounded-lg text-xs ${alreadySaved ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">
+                  ${alreadySaved ? '已加入 ✓' : '+复习'}
+                </button>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-1.5 shrink-0">
-              <button onclick="speak(currentLesson.phrases[${idx}].es, 'normal')" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">朗读</button>
-              <button onclick="speak(currentLesson.phrases[${idx}].es, 'slow')" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs">0.55x 慢速</button>
-              <button onclick="addToAnki(currentLesson.phrases[${idx}])" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs">+复习</button>
+            <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 space-y-1">
+              ${p.lit ? `<p><strong>直译：</strong>${p.lit}</p>` : ''}
+              ${p.tip ? `<p class="text-orange-700"><strong>贴士：</strong>${p.tip}</p>` : ''}
+              ${p.example ? `<p><strong>例句：</strong>${p.example}</p>` : ''}
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href="https://youglish.com/pronounce/${encoded}/spanish" target="_blank"
+                 class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-medium">
+                YouGlish 定位原声 →
+              </a>
+              <a href="https://filmot.com/search/${encoded}/1?lang=es" target="_blank"
+                 class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 text-[11px] font-medium">
+                Filmot 字幕检索 →
+              </a>
             </div>
           </div>
-          <div class="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-500 space-y-1">
-            ${p.lit ? `<p><strong>直译：</strong>${p.lit}</p>` : ''}
-            ${p.tip ? `<p class="text-orange-700"><strong>贴士：</strong>${p.tip}</p>` : ''}
-            ${p.example ? `<p><strong>例句：</strong>${p.example}</p>` : ''}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const dBox = document.getElementById('dialogue-box');
       if (data.dialogue?.length) {
@@ -352,12 +413,14 @@
     });
 
     document.getElementById('toggle-anki').addEventListener('click', () => {
+      showingAnki = !showingAnki;
       const ankiView = document.getElementById('anki-view');
       const lessonView = document.getElementById('lesson-view');
-      const showingAnki = !ankiView.classList.contains('hidden');
-      ankiView.classList.toggle('hidden', showingAnki);
-      lessonView.classList.toggle('hidden', !showingAnki);
-      if (!showingAnki) renderAnki();
+      ankiView.classList.toggle('hidden', !showingAnki);
+      lessonView.classList.toggle('hidden', showingAnki);
+      updateAnkiBadge();
+      if (showingAnki) renderAnki();
+      else if (currentLesson) renderLesson(currentLesson);
     });
 
     const keyInput = document.getElementById('gemini-key-input');
