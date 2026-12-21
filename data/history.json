@@ -1,0 +1,40 @@
+[
+  {
+    "date": "2026-12-21",
+    "scene_title": "在马德里小酒馆点一杯当地白葡萄酒",
+    "scene_subtitle": "学会像当地人一样在热闹的酒馆里自然地要酒和下酒菜",
+    "image_query": "madrid traditional taberna bar drinking vino",
+    "video_keyword": "ordering drinks in spanish bar",
+    "phrases": [
+      {
+        "es": "Me pones un verdejo, por favor?",
+        "zh": "麻烦来杯绿维霍白葡萄酒？",
+        "lit": "你给我放一个绿维霍，拜托？",
+        "tip": "西语区酒吧点酒极高频句型，用 poner（放置/提供）代替 pedir，非常地道。",
+        "example": "- ¿Qué te pongo? - Me pones una caña, por favor."
+      },
+      {
+        "es": "Quiero probar algo típico de aquí.",
+        "zh": "我想尝尝这里有代表性的东西。",
+        "lit": "我想要尝试某样这里典型的东西。",
+        "tip": "运用了 want 的直陈式现在时，Drop-the-yo 习惯直接省去主语 yo。",
+        "example": "- ¿Qué recomiendas? - Quiero probar la tortilla."
+      },
+      {
+        "es": "Cuánto es con la tapa incluida?",
+        "zh": "加上送的小吃一共多少钱？",
+        "lit": "多少是与小吃包含在一起？",
+        "tip": "西班牙很多酒馆点酒会送免费的小吃（tapa），结账时常用这句确认。",
+        "example": "- ¿Cuánto es? - Son tres euros con cincuenta."
+      },
+      {
+        "es": "Tienes servilletas, porfa?",
+        "zh": "有纸巾吗，求啦？",
+        "lit": "你有餐巾纸吗，求？",
+        "tip": "porfa 是 por favor 的超萌口语缩写，常用于朋友间或轻松的酒吧环境。",
+        "example": "- Porfa, ¿me das agua? - ¡Claro que sí!"
+      }
+    ],
+    "image_url": "https://images.unsplash.com/photo-1677498746425-c2d5090d60a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY5ODg1fDB8MXxzZWFyY2h8MXx8bWFkcmlkJTIwdHJhZGl0aW9uYWwlMjB0YWJlcm5hJTIwYmFyJTIwZHJpbmtpbmclMjB2aW5vfGVufDB8MHx8fDE3OTc4MzMxMDl8MA&ixlib=rb-4.1.0&q=80&w=1080"
+  }
+]
