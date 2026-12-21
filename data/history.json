@@ -1,40 +1,70 @@
 [
   {
     "date": "2026-12-21",
-    "scene_title": "在马德里小酒馆点一杯当地白葡萄酒",
-    "scene_subtitle": "学会像当地人一样在热闹的酒馆里自然地要酒和下酒菜",
-    "image_query": "madrid traditional taberna bar drinking vino",
-    "video_keyword": "ordering drinks in spanish bar",
+    "day": 2,
+    "stage": "第1-2周",
+    "scene_title": "在塞维利亚小酒馆点一杯咖啡和小吃",
+    "scene_subtitle": "用 querer 和 tener 轻松搞定日常点单，享受地道西语生活",
+    "image_query": "cozy tapas bar in seville spain with coffee and small plates",
+    "video_keyword": "Dreaming Spanish ordering coffee",
+    "mood_tips": {
+      "floor": "保底 15 分钟：10 张 Anki 卡片 + 1 条 Dreaming Spanish。",
+      "energetic": "精力充沛：听 1 节 Language Transfer，再用今天的动词写 3-5 句。",
+      "tired": "疲惫模式：看 1 段带西语字幕的短剧，只挑 1-3 句顺眼的存下来。",
+      "social": "社交跟读：用 0.7x 听熟后录音对比，或把微对话带去外教课。"
+    },
     "phrases": [
       {
-        "es": "Me pones un verdejo, por favor?",
-        "zh": "麻烦来杯绿维霍白葡萄酒？",
-        "lit": "你给我放一个绿维霍，拜托？",
-        "tip": "西语区酒吧点酒极高频句型，用 poner（放置/提供）代替 pedir，非常地道。",
-        "example": "- ¿Qué te pongo? - Me pones una caña, por favor."
+        "es": "Quiero un café con leche, por favor.",
+        "zh": "我要一杯拿铁咖啡，谢谢。",
+        "lit": "我想要一咖啡伴奶，请。",
+        "tip": "高频动词 querer（想要），在西语日常点单中直接用，非常自然。",
+        "example": "Quiero agua, por favor."
       },
       {
-        "es": "Quiero probar algo típico de aquí.",
-        "zh": "我想尝尝这里有代表性的东西。",
-        "lit": "我想要尝试某样这里典型的东西。",
-        "tip": "运用了 want 的直陈式现在时，Drop-the-yo 习惯直接省去主语 yo。",
-        "example": "- ¿Qué recomiendas? - Quiero probar la tortilla."
+        "es": "Tengo hambre.",
+        "zh": "我饿了。",
+        "lit": "我有饥饿。",
+        "tip": "西语习惯用 tener（有）来表示生理状态，而不是“我是饿的”。",
+        "example": "Tengo sed. (我渴了)"
       },
       {
-        "es": "Cuánto es con la tapa incluida?",
-        "zh": "加上送的小吃一共多少钱？",
-        "lit": "多少是与小吃包含在一起？",
-        "tip": "西班牙很多酒馆点酒会送免费的小吃（tapa），结账时常用这句确认。",
-        "example": "- ¿Cuánto es? - Son tres euros con cincuenta."
+        "es": "¿Puedo ver el menú?",
+        "zh": "我可以看一下菜单吗？",
+        "lit": "我能看那菜单吗？",
+        "tip": "poder（能够）的陈述式现在时第一人称。Drop-the-yo：直接省略 yo，更地道。",
+        "example": "¿Puedo pagar con tarjeta?"
       },
       {
-        "es": "Tienes servilletas, porfa?",
-        "zh": "有纸巾吗，求啦？",
-        "lit": "你有餐巾纸吗，求？",
-        "tip": "porfa 是 por favor 的超萌口语缩写，常用于朋友间或轻松的酒吧环境。",
-        "example": "- Porfa, ¿me das agua? - ¡Claro que sí!"
+        "es": "¿Cuánto es?",
+        "zh": "多少钱？",
+        "lit": "多少是？",
+        "tip": "买单时的救命短语，简单直接，走到哪里都通用。",
+        "example": "Perdón, ¿cuánto es?"
       }
     ],
-    "image_url": "https://images.unsplash.com/photo-1677498746425-c2d5090d60a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY5ODg1fDB8MXxzZWFyY2h8MXx8bWFkcmlkJTIwdHJhZGl0aW9uYWwlMjB0YWJlcm5hJTIwYmFyJTIwZHJpbmtpbmclMjB2aW5vfGVufDB8MHx8fDE3OTc4MzMxMDl8MA&ixlib=rb-4.1.0&q=80&w=1080"
+    "dialogue": [
+      {
+        "speaker": "Camarero",
+        "es": "¡Hola! ¿Qué desea?",
+        "zh": "你好！您想要点什么？"
+      },
+      {
+        "speaker": "Tú",
+        "es": "Hola. Quiero un café con leche y una tostada, por favor.",
+        "zh": "你好。我想要一杯拿铁和一个烤面包，谢谢。"
+      },
+      {
+        "speaker": "Camarero",
+        "es": "Perfecto. ¿Algo más?",
+        "zh": "完美。还要别的吗？"
+      },
+      {
+        "speaker": "Tú",
+        "es": "No, gracias. ¿Cuánto es?",
+        "zh": "不用了，谢谢。多少钱？"
+      }
+    ],
+    "image_url": "https://images.unsplash.com/photo-1649583747417-9170c0bee133?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTY5ODg1fDB8MXxzZWFyY2h8MXx8Y296eSUyMHRhcGFzJTIwYmFyJTIwaW4lMjBzZXZpbGxlJTIwc3BhaW4lMjB3aXRoJTIwY29mZmVlJTIwYW5kJTIwc21hbGwlMjBwbGF0ZXN8ZW58MHwwfHx8MTc5NzgzMzY2Mnww&ixlib=rb-4.1.0&q=80&w=1080"
   }
 ]
