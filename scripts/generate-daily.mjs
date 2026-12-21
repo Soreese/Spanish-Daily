@@ -100,7 +100,30 @@ if (UNSPLASH_KEY && lesson.image_query) {
     console.warn('Unsplash 图片获取失败，使用默认图片', e);
   }
 }
+// 自动从 YouTube 搜索结果提取第一个可用 videoId（无需额外 API Key）
+async function fetchYouTubeEmbed(query) {
+  try {
+    const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    const res = await fetch(searchUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
+      }
+    });
+    const html = await res.text();
+    const matches = [...html.matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)];
+    const uniqueIds = [...new Set(matches.map(m => m[1]))];
+    if (uniqueIds.length) {
+      return `https://www.youtube.com/embed/${uniqueIds[0]}`;
+    }
+  } catch (e) {
+    console.warn('YouTube 自动抓取失败:', e.message);
+  }
+  return '';
+}
 
+const videoQuery = lesson.video_keyword || `Dreaming Spanish ${lesson.image_query || lesson.scene_title}`;
+lesson.embed_url = await fetchYouTubeEmbed(videoQuery + ' spanish listening');
 fs.mkdirSync(dataDir, { recursive: true });
 fs.writeFileSync(path.join(dataDir, 'daily.json'), JSON.stringify(lesson, null, 2));
 
