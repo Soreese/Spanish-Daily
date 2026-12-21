@@ -209,20 +209,25 @@
       return url;
     }
 
-    function applyVideoForDate(dateStr) {
-      const videos = JSON.parse(localStorage.getItem(STORAGE_VIDEOS) || '{}');
-      const saved = videos[dateStr] || '';
-      document.getElementById('video-url-input').value = saved;
-      const wrap = document.getElementById('video-frame-wrap');
-      const frame = document.getElementById('video-frame');
-      if (saved) {
-        frame.src = normalizeEmbedUrl(saved);
-        wrap.classList.remove('hidden');
-      } else {
-        frame.src = '';
-        wrap.classList.add('hidden');
-      }
-    }
+function applyVideoForDate(dateStr) {
+  const videos = JSON.parse(localStorage.getItem(STORAGE_VIDEOS) || '{}');
+  const manualUrl = videos[dateStr] || '';
+  const autoUrl = currentLesson?.embed_url || '';
+  const finalUrl = manualUrl || autoUrl;
+
+  // 输入框里只显示你手动填的；没手动填就留空，方便你随时覆盖
+  document.getElementById('video-url-input').value = manualUrl;
+
+  const wrap = document.getElementById('video-frame-wrap');
+  const frame = document.getElementById('video-frame');
+  if (finalUrl) {
+    frame.src = normalizeEmbedUrl(finalUrl);
+    wrap.classList.remove('hidden');
+  } else {
+    frame.src = '';
+    wrap.classList.add('hidden');
+  }
+}
 
     function renderMoodState() {
       const tips = currentLesson?.mood_tips || {
