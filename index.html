@@ -278,7 +278,7 @@
               <div class="flex flex-wrap gap-1.5 shrink-0">
                 <button onclick="speak(currentLesson.phrases[${idx}].es, 'normal')" class="px-2.5 py-1 rounded-lg bg-stone-100 text-xs">朗读</button>
                 <button onclick="speak(currentLesson.phrases[${idx}].es, 'slow')" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs">慢速分句</button>
-                <button onclick="addToAnki(${idx}, this)" class="px-2.5 py-1 rounded-lg text-xs ${alreadySaved ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">
+                <button onclick="toggleAnki(${idx}, this)" class="px-2.5 py-1 rounded-lg text-xs ${alreadySaved ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">
                   ${alreadySaved ? '已加入 ✓' : '+复习'}
                 </button>
               </div>
